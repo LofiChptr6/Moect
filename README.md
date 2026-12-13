@@ -86,6 +86,7 @@
 本分支增加可选的本地 HTTP API 与 SSE 新消息推送，支持自动刷新快照。
 使用 `Moect.exe --live-api 8766` 启用，默认仅监听本机且要求访问令牌。
 详见 [本地实时 API](docs/live-api.md)。
+Windows 安装与 macOS 客户端连接见 [可复制的 MCP 安装提示词](docs/ai-install-prompt.txt)。
 
 代码采用 Python 3.11、pywebview / WebView2、React / TypeScript。安装版已经包含 Python 和前端，无需另装开发环境。
 

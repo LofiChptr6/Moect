@@ -110,6 +110,12 @@ The package uses the existing frontend; there is no new GUI settings panel.
 
 ## Verification
 
+For an AI client that supports local MCP servers, see the [paste-ready setup
+prompt](ai-install-prompt.txt). The included stdio bridge exposes status,
+conversation listing, and message queries. It runs on Windows or macOS.
+macOS uses a Windows Moect host over a local SSH port forward. Install the
+bridge dependency with `python -m pip install -r requirements-mcp.txt`.
+
 ```powershell
 .\.venv\Scripts\python.exe -m unittest tests.test_live_api tests.test_core tests.test_audio_and_connection
 git diff --check
