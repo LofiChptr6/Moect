@@ -19,6 +19,7 @@ from typing import NamedTuple
 
 from .data import Archive, validate_root
 from .demo import DemoArchive
+from .library import export_selection_key
 from .exporting import FORMATS, export_index, export_session, clean, export_folder_name, safe_name, unused_folder
 from .avatars import AvatarStore, image_type, avatar_host, snapshot_avatar
 from .media_codec import is_flac_message
@@ -48,21 +49,6 @@ def session_sort(value):
     if not isinstance(value,dict) or value.get('field') not in SORT_FIELDS or value.get('order') not in ('asc','desc'):
         raise ValueError('会话排序选项无效')
     return {'field':value['field'],'order':value['order']}
-
-
-def export_selection_key(library):
-    """Scope the saved selection to a stable account or local archive."""
-    if not library:
-        return None
-    if library.get('demo'):
-        return 'demo'
-    account = library.get('account_dir')
-    path = account or library.get('root')
-    if not isinstance(path, str) or not path:
-        return None
-    scope = 'account' if account else 'archive'
-    normalized = os.path.normcase(os.path.abspath(path))
-    return hashlib.sha256(f'{scope}\0{normalized}'.encode('utf-8')).hexdigest()
 
 
 def task_category(task):

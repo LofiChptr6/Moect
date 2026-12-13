@@ -172,7 +172,7 @@ class Handler(BaseHTTPRequestHandler):
                                              limit=limit, query=params.get('query', '')[:200],
                                              start=start, end=end)
                 self.reply(200, result)
-            elif parsed.path == '/v1/events':
+            elif parsed.path == '/v1/events' and api.supports_live:
                 if params:
                     raise ValueError('Use Last-Event-ID to resume the stream')
                 self.stream()
@@ -192,7 +192,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.authorized():
             return
-        if self.path != '/v1/refresh':
+        if self.path != '/v1/refresh' or not self.server.api.supports_live:
             self.reply(404, {'error': 'Unknown endpoint'})
             return
         if self.headers.get('Transfer-Encoding') or self.headers.get('Content-Length', '0') != '0':
@@ -243,6 +243,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 class LiveAPI:
+    supports_live = True
+
     def __init__(self, service, port=8766, refresh_seconds=60):
         if type(port) is not int or not 0 <= port <= 65535:
             raise ValueError('Invalid API port')

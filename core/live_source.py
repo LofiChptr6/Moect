@@ -4,7 +4,7 @@ from contextlib import closing
 from pathlib import Path
 
 from .data import Archive, message_projection
-from .service import export_selection_key
+from .library import export_selection_key
 
 
 MESSAGE_FIELDS = ('local_id', 'server_id', 'type', 'type_name', 'create_time',
@@ -28,7 +28,7 @@ def public_message(message, account, shard):
 
 def shard_names(archive):
     if not isinstance(archive, Archive):
-        return ['demo']
+        return getattr(archive, 'shard_names', ['demo'])
     root = Path(archive.data.root).resolve()
     return [Path(con.execute('PRAGMA database_list').fetchone()[2]).resolve()
             .relative_to(root).as_posix() for con in archive.data.msg_dbs]
