@@ -23,7 +23,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         report = Path(tmp) / 'result.json'
         subprocess.run([str(app / 'Contents/MacOS/Moect'), '--smoke', str(report)],
-                       cwd=tmp, timeout=45, check=True)
+                       cwd=tmp, timeout=90, check=True)
         if not json.loads(report.read_text(encoding='utf-8')).get('appkit'):
             raise SystemExit('The packaged reader failed the AppKit check.')
     destination = root / 'dist' / f'Moect-macOS-{platform.machine()}.zip'

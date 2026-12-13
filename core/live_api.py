@@ -11,6 +11,7 @@ import uuid
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from socketserver import TCPServer
 from urllib.parse import parse_qs, urlsplit
 
 from .live_source import SnapshotChanged, SnapshotSource
@@ -76,6 +77,12 @@ class LocalServer(ThreadingHTTPServer):
         self.api = api
         self.slots = threading.BoundedSemaphore(24)
         super().__init__(address, Handler)
+
+    def server_bind(self):
+        # The listener always uses IPv4 loopback. HTTPServer's reverse DNS
+        # lookup can stall startup for tens of seconds on an offline Mac.
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address
 
     def process_request(self, request, address):
         if not self.slots.acquire(blocking=False):

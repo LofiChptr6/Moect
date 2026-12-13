@@ -1,5 +1,11 @@
 [![Moect 会话、朋友圈与表情包，本地珍藏](docs/images/banner.png?v=5394f334b97e)](https://github.com/mofan6/Moect/releases/latest)
 
+### macOS · Local archive reader
+
+本分支提供原生 macOS 归档阅读器，可打开本地 Moect HTML、JSON、JSONL 归档和兼容的明文 SQLite 备份，搜索、导出会话，并按需启用只读 MCP。支持 Apple 芯片和 Intel 机型。下方上游下载按钮适用于 Windows。
+
+[Mac 安装与使用 / Mac setup](docs/macos.md) · [AI 安装提示词 / Paste into your AI](docs/ai-install-prompt.txt)
+
 ### 重要公告
 
 因个人近期备考压力较大，**Moect 将暂停更新至 12 月 23 日**，期间仅处理影响范围较广的重大问题。
@@ -86,7 +92,7 @@
 本分支增加可选的本地 HTTP API 与 SSE 新消息推送，支持自动刷新快照。
 使用 `Moect.exe --live-api 8766` 启用，默认仅监听本机且要求访问令牌。
 详见 [本地实时 API](docs/live-api.md)。
-Windows 安装与 macOS 客户端连接见 [可复制的 MCP 安装提示词](docs/ai-install-prompt.txt)。
+Windows 和 macOS 安装见 [可复制的 MCP 安装提示词](docs/ai-install-prompt.txt)。
 
 代码采用 Python 3.11、pywebview / WebView2、React / TypeScript。安装版已经包含 Python 和前端，无需另装开发环境。
 

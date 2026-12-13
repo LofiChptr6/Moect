@@ -58,7 +58,7 @@ class Reader(NSObject):
         self.window.makeKeyAndOrderFront_(None)
         NS.NSApplication.sharedApplication().activateIgnoringOtherApps_(True)
         if self.smoke:
-            self.checkDemo()
+            self.openDemo_(None)
 
     @objc.python_method
     def add(self, control, frame, resize=LEFT | TOP):
@@ -103,6 +103,7 @@ class Reader(NSObject):
         self.table = NS.NSTableView.alloc().initWithFrame_(sidebar.bounds())
         column = NS.NSTableColumn.alloc().initWithIdentifier_('chat')
         column.setWidth_(230)
+        column.setEditable_(False)
         column.dataCell().setFont_(NS.NSFont.systemFontOfSize_(13))
         column.dataCell().setLineBreakMode_(NS.NSLineBreakByTruncatingTail)
         self.table.addTableColumn_(column)
@@ -297,6 +298,8 @@ class Reader(NSObject):
         self.text.scrollRangeToVisible_(NSMakeRange(contents.length(), 0))
         self.status.setStringValue_(f"{len(self.sessions):,} conversations    ·    "
                                     f"{len(page['messages'])} messages on page {len(self.cursors)}")
+        if self.smoke:
+            AppHelper.callAfter(self.checkDemo)
 
     def saveChat_(self, sender):
         if self.busy or not self.current:
@@ -334,16 +337,20 @@ class Reader(NSObject):
     @objc.python_method
     def checkDemo(self):
         try:
-            self.archive, self.sessions = load_archive(None)
-            self.filtered = self.sessions
-            self.table.reloadData()
-            self.current = self.sessions[0]
-            self.render(self.archive.source.messages(self.current['username']))
             with tempfile.TemporaryDirectory() as state:
                 with_api = ArchiveAPI(self.archive, state)
                 try:
                     assert with_api.status()['mode'] == 'local-archive'
-                    assert self.table.numberOfRows() == 7 and len(self.text.string()) > 0
+                    assert self.table.numberOfRows() == 7 and self.table.selectedRow() == 0
+                    assert self.current['display'] == self.title.stringValue()
+                    assert self.exportButton.isEnabled() and len(self.text.string()) > 0
+                    saved = Path(state) / 'demo.jsonl'
+                    self.archive.export(self.current['username'], self.current['display'], saved)
+                    imported, sessions = load_archive(saved)
+                    try:
+                        assert sessions[0]['username'] == self.current['username']
+                    finally:
+                        imported.close()
                 finally:
                     with_api.close()
             self.smoke.write_text(json.dumps({'appkit': True, 'demo': True}), encoding='utf-8')

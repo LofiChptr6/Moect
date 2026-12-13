@@ -34,7 +34,7 @@ def make_server(connection_file, port=None):
                 endpoint += '?' + urlencode(params)
             request = Request(endpoint, headers={'Authorization': 'Bearer ' + token})
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
-            raise RuntimeError('Cannot read a valid local Moect connection file. Start Moect with the API enabled.') from None
+            raise RuntimeError('Open an archive and enable MCP on Mac, or start the Windows Live API.') from None
         try:
             with opener.open(request, timeout=15) as response:
                 return json.load(response)
@@ -46,7 +46,7 @@ def make_server(connection_file, port=None):
             }
             raise RuntimeError(messages.get(error.code, f'Moect returned HTTP {error.code}.')) from None
         except (OSError, URLError, ValueError):
-            raise RuntimeError('Moect is unavailable. Check the app and the SSH tunnel if used.') from None
+            raise RuntimeError('Moect is unavailable. Check that the local API is enabled in the app.') from None
 
     @server.tool()
     def moect_status() -> dict:
