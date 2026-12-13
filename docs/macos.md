@@ -50,6 +50,8 @@ The app works on its own. For MCP, keep a checkout of this branch and a Python 3
 .venv/bin/python -m pip install -r requirements-mcp.txt
 ```
 
+On Intel Macs, pip may build the MCP dependency `cryptography` from source. If it reports missing build tools, check for Xcode Command Line Tools, Rust and OpenSSL, then retry the installation. See the [macOS build instructions for cryptography](https://cryptography.io/en/latest/installation/#building-cryptography-on-macos).
+
 Choose **Try Demo**, then **Enable MCP**. Moect serves the selected archive over authenticated loopback and writes the current connection information to `~/.config/moect/live-api.json`. The bridge reads that file on each call. Keep the app open.
 
 For Codex, run this from the checkout.
