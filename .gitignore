@@ -14,6 +14,7 @@ viewer-syntax.js
 .pytest_cache/
 .env*
 config.json
+live-api.json
 *keys*.json
 snapshots/
 exports/

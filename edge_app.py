@@ -135,6 +135,9 @@ class Api:
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--demo',action='store_true')
     parser.add_argument('--data-dir');parser.add_argument('--smoke');parser.add_argument('--self-check')
+    parser.add_argument('--live-api', type=int, metavar='PORT', help='Enable the local HTTP/SSE API (0 selects a free port)')
+    parser.add_argument('--api-refresh-seconds', type=float, default=60,
+                        help='Snapshot refresh interval, at least 10 seconds; 0 disables automatic refresh')
     args=parser.parse_args()
     if args.self_check:
         from core.selfcheck import run
@@ -143,6 +146,14 @@ def main():
     ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
     service=Service(BASE/'ui',args.data_dir)
     if args.demo:service.demo()
+    live_api = None
+    if args.live_api is not None:
+        from core.live_api import LiveAPI
+        try:
+            live_api = LiveAPI(service, args.live_api, args.api_refresh_seconds).start()
+        except Exception:
+            service.shutdown()
+            raise
     api=Api(service)
     window=webview.create_window('Moect · 聊天记录归档',(UI/'index.html').as_uri(),
         js_api=api,width=DEFAULT_SIZE[0],height=DEFAULT_SIZE[1],min_size=MIN_SIZE,frameless=True,
@@ -155,6 +166,8 @@ def main():
         return True
     window.events.closing+=closing
     window.events.closed+=service.shutdown
+    if live_api is not None:
+        window.events.closed+=live_api.close
     def launch():
         if args.smoke:
             if not window.events._pywebviewready.wait(30):return
@@ -175,6 +188,10 @@ def main():
             '并在反馈时附上 Windows 版本和安装版或便携版。',
             'Moect 启动失败', 0x10)
         return 1
+    finally:
+        if live_api is not None:
+            live_api.close()
+        service.shutdown()
     return 0
 
 

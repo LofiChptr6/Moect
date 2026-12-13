@@ -76,5 +76,7 @@ subprocess.run([sys.executable,'-m','PyInstaller','--noconfirm','--clean','--win
     '--add-data',str(root/'ui/online-config.json')+';ui','--exclude-module','PySide6','--exclude-module','webview',
     str(root/'updater.py')],cwd=root,env=env,check=True)
 destination=root/'dist/Moect';shutil.copy2(root/'build-support/updater/MoectUpdater.exe',destination/'MoectUpdater.exe')
+shutil.copy2(root/'scripts/Start-Live-API.cmd', destination/'Start-Live-API.cmd')
+shutil.copy2(root/'docs/live-api.md', destination/'Live-API.md')
 managed=sorted(p.relative_to(destination).as_posix() for p in destination.rglob('*') if p.is_file() and p.name!='program-files.json')
 (destination/'program-files.json').write_text(json.dumps({'version':VERSION,'files':managed},ensure_ascii=False,indent=2),encoding='utf-8')
