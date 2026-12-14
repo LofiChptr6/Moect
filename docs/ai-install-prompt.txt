@@ -3,6 +3,7 @@ Set up the Moect fork for my operating system and connect it to my AI client's l
 Repository: https://github.com/LofiChptr6/Moect
 Branch: codex/live-message-api
 Clone command: git clone --branch codex/live-message-api https://github.com/LofiChptr6/Moect.git
+Installation guide in the checkout: docs/install.md
 
 1. Identify whether I am on Windows or macOS, which AI client I use, and where the Moect source or a matching portable build is installed. Preserve my existing MCP entries and Moect data. Keep API tokens and chat contents out of logs, setup examples, and verification output.
 
@@ -24,3 +25,5 @@ Clone command: git clone --branch codex/live-message-api https://github.com/Lofi
 4. Register the bridge as a local stdio server named moect. The command is the virtual environment's absolute Python executable path and the first argument is the absolute path to scripts/moect_mcp.py. On Codex, use codex mcp add moect -- "<absolute Python path>" "<absolute bridge path>". For manual configuration in a client that uses mcpServers, add a moect entry with command set to the Python executable and args set to an array containing the bridge path. Use the correct JSON escaping for Windows paths. For a non-default connection file, append "--connection", "<absolute path>" to args. Verify my client's configuration format against its own documentation. A hosted-only client needs a local MCP runtime to use this setup.
 
 5. Reload the client and verify tools/list and a moect_status call. Use demo mode to verify moect_sessions and moect_messages before accessing real chat data. Explain how to call the tools with a conversation ID, optional search text, and Unix-time bounds. The MCP tools are on-demand reads. On Windows only, for ongoing event delivery to a separate local program, use the authenticated /v1/events SSE stream described in docs/live-api.md. Snapshot refresh defaults to 60 seconds plus processing time.
+
+6. If I ask for notifications, follow the event stream verification steps in docs/install.md. For OpenClaw, explain the separate listener that maps a received event to POST /hooks/wake. Check the current OpenClaw webhook docs and start with a fictional notification. WeChat access is read-only. Do not forward real chat contents during setup.

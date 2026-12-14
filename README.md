@@ -4,7 +4,7 @@
 
 本分支提供原生 macOS 归档阅读器，可打开本地 Moect HTML、JSON、JSONL 归档和兼容的明文 SQLite 备份，搜索、导出会话，并按需启用只读 MCP。支持 Apple 芯片和 Intel 机型。下方上游下载按钮适用于 Windows。
 
-[Mac 安装与使用 / Mac setup](docs/macos.md) · [AI 安装提示词 / Paste into your AI](docs/ai-install-prompt.txt)
+[安装指南 / Installation guide](docs/install.md) · [Mac 安装与使用 / Mac setup](docs/macos.md) · [AI 安装提示词 / Paste into your AI](docs/ai-install-prompt.txt)
 
 ### 重要公告
 
