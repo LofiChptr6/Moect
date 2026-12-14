@@ -1,29 +1,32 @@
-Set up the Moect fork for my operating system and connect it to my AI client's local MCP tools. Help me carry out the setup with terminal access when available.
+Install or update Moect on this computer and connect it to my AI client's local MCP tools. On Windows, also start and test desktop alerts for incoming WeChat messages, including Official Account article cards when WeChat saves them locally. Carry out the setup using terminal access if available. Leave sign-in and account or archive selection to me.
 
-Repository: https://github.com/LofiChptr6/Moect
-Branch: codex/live-message-api
-Clone command: git clone --branch codex/live-message-api https://github.com/LofiChptr6/Moect.git
-Installation guide in the checkout: docs/install.md
+1. Detect the OS, architecture, AI client and any existing installation. Use this fork and branch. For a fresh install run
+   git clone --branch codex/live-message-api https://github.com/LofiChptr6/Moect.git
+   cd Moect
+   For an existing checkout, verify the fork remote and branch, preserve local edits and update by fast-forward only. Read docs/install.md. Keep existing data and unrelated MCP settings. Keep tokens, connection files, names and chat contents out of logs and setup output. Use local loopback only. Do not send WeChat messages or forward events to other services.
 
-1. Identify whether I am on Windows or macOS, which AI client I use, and where the Moect source or a matching portable build is installed. Preserve my existing MCP entries and Moect data. Keep API tokens and chat contents out of logs, setup examples, and verification output.
-
-2. On Windows x64, run a matching portable build if I already have one. Close any Moect instance sharing its data directory and run Start-Live-API.cmd, or run Moect.exe --live-api 8766 --api-refresh-seconds 60. For a source setup from the cloned root, use Python 3.11 and PowerShell:
+2. Windows x64 only. From the checkout root in PowerShell, create the environment if needed and install the dependencies.
    py -3.11 -m venv .venv
    .\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-mcp.txt
+   Reuse a working Live API if available. Otherwise start the following in a separate window and keep it running.
    .\.venv\Scripts\python.exe edge_app.py --live-api 8766 --api-refresh-seconds 60
-   The repo contains a prebuilt UI. For a standalone Windows package, install Node.js 22+, run npm ci --prefix frontend and npm run build --prefix frontend, then run .\.venv\Scripts\python.exe scripts/build.py. The output is dist\Moect. For a portable installation, still clone the source for the bridge and install only requirements-mcp.txt in a Python 3.11+ virtual environment.
-   Keep WeChat for Windows signed in and connect the account through Moect. For a fictional test, start the app or source entry point with --demo --data-dir PATH_TO_EMPTY_TEST_DIRECTORY --api-refresh-seconds 0, replacing the normal refresh flag. The bridge must then use --connection with that directory's live-api.json.
+   If I already have a matching portable build, use its Start-Live-API.cmd instead. The portable app still needs this checkout for MCP and alerts, with requirements-mcp.txt and PySide6==6.12.0 installed in .venv. Avoid starting two copies on the same data directory. Have me sign in to WeChat for Windows and connect my account in Moect if needed. Wait for the first snapshot.
 
-3. On macOS, install the native local archive reader from this branch. Use docs/macos.md. Keep the source and any archives on this Mac. Choose the latest successful macOS build for this branch, ARM64 for Apple silicon or X64 for Intel, or build from source. If I need to build it, use the following commands at the repository root with Python 3.12:
+   Test a fictional notification, then start one background tray listener for all conversations.
+   .\.venv\Scripts\python.exe scripts\live_alerts.py --test
+   .\scripts\Start-Live-Alerts.cmd
+   Verify the listener is connected to Moect using the tray status or its local TCP connection. The tray tooltip should say "watching for incoming messages". Keep WeChat, Moect and the listener running. Explain how to quit and relaunch the listener with --official-only if I want just Official Accounts. Allow 60 seconds plus snapshot processing for arrivals. Article cards can contain titles or links. Full article text is not guaranteed.
+
+3. macOS only. Use docs/macos.md and the native local archive reader. For a source install run
    python3.12 -m venv .venv
    .venv/bin/python -m pip install -r requirements-macos.txt -r requirements-mcp.txt
    .venv/bin/python scripts/build_macos.py
    open dist/Moect.app
-   On Intel Macs, if pip needs to compile cryptography, check the build prerequisites in docs/macos.md. The standalone archive reader can run independently while you set up the optional MCP dependencies.
-   For an existing app, create the venv and install only requirements-mcp.txt. In Moect, choose Try Demo and Enable MCP. The bridge automatically reads ~/.config/moect/live-api.json. Use only the archive I choose. Help me open my local Moect HTML folder, JSON or JSONL file, or compatible plaintext SQLite backup. Switching archives disables MCP. Enable it again for the selected archive only when requested. The Mac app works offline and reads saved archives only.
+   For a matching packaged app, keep the checkout and install only requirements-mcp.txt in the virtual environment. Check docs/macos.md for Intel build prerequisites if needed. Use Try Demo and Enable MCP for verification. Let me choose a local Moect HTML folder, JSON, JSONL or compatible plaintext SQLite archive. Switching archives disables MCP. Have me enable it for the selected archive. Keep the app open. Mac supports saved archives only. Skip live alerts, SSH and screen capture.
 
-4. Register the bridge as a local stdio server named moect. The command is the virtual environment's absolute Python executable path and the first argument is the absolute path to scripts/moect_mcp.py. On Codex, use codex mcp add moect -- "<absolute Python path>" "<absolute bridge path>". For manual configuration in a client that uses mcpServers, add a moect entry with command set to the Python executable and args set to an array containing the bridge path. Use the correct JSON escaping for Windows paths. For a non-default connection file, append "--connection", "<absolute path>" to args. Verify my client's configuration format against its own documentation. A hosted-only client needs a local MCP runtime to use this setup.
+4. Configure a local stdio MCP server named moect. Reuse a correct registration. Use absolute paths to .venv's Python executable and scripts/moect_mcp.py. For Codex, substitute the actual paths in
+   codex mcp add moect -- "<absolute Python path>" "<absolute bridge path>"
+   codex mcp get moect
+   For other clients follow their local stdio configuration format. Use Python as the command and the bridge path as the first argument. If using a custom data directory, pass --connection followed by the absolute path to its live-api.json to both the bridge and the Windows listener. Never paste the token into client settings.
 
-5. Reload the client and verify tools/list and a moect_status call. Use demo mode to verify moect_sessions and moect_messages before accessing real chat data. Explain how to call the tools with a conversation ID, optional search text, and Unix-time bounds. The MCP tools are on-demand reads. On Windows only, for ongoing event delivery to a separate local program, use the authenticated /v1/events SSE stream described in docs/live-api.md. Snapshot refresh defaults to 60 seconds plus processing time.
-
-6. If I ask for notifications, follow the event stream verification steps in docs/install.md. For OpenClaw, explain the separate listener that maps a received event to POST /hooks/wake. Check the current OpenClaw webhook docs and start with a fictional notification. WeChat access is read-only. Do not forward real chat contents during setup.
+5. Reload the client if needed. Verify tools/list includes moect_status, moect_sessions and moect_messages, and call moect_status. Use only demo data to test reading sessions and messages during setup. If the client needs a new session, tell me exactly how to finish verification. Report which checks passed, which are pending, and how to restart after reboot. Distinguish a test banner from a confirmed real arrival. MCP reads on demand. Windows desktop alerts do not automatically wake an AI agent or OpenClaw.
