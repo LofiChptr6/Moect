@@ -64,6 +64,27 @@ With WeChat and Moect running, open a second PowerShell window at the checkout r
 
 Wait for `event: ready`, then receive a new WeChat message. An `event: message` line confirms delivery. The stream covers the connected account, including individual and group conversations, and includes outgoing events as well. For incoming-only alerts, filter for `is_sender == false`. Allow the default 60-second interval plus snapshot processing time. See the [Windows API guide](live-api.md#streaming-client) for replay and reconnect details.
 
+## Windows desktop notifications
+
+Keep WeChat and Moect's Live API running. With the project Python environment
+set up, double-click `scripts/Start-Live-Alerts.cmd` to start the tray listener.
+If the project environment only has MCP dependencies, install PySide6 first
+with `.\.venv\Scripts\python.exe -m pip install PySide6==6.12.0`.
+
+To test notifications without receiving a message, run the first command below.
+Use the second command for Official Accounts only.
+
+```powershell
+.\.venv\Scripts\python.exe scripts\live_alerts.py --test
+.\.venv\Scripts\python.exe scripts\live_alerts.py --official-only
+```
+
+By default, the listener shows a generic notification for incoming messages
+across the connected account. Use `--session ID` to select a conversation.
+Repeat the flag to select several. The listener reconnects automatically and
+resumes from its last event when the API still has it. Use the tray menu to quit.
+Windows notification and Do Not Disturb settings affect banner visibility.
+
 ## Optional OpenClaw alerts
 
 An OpenClaw integration would use a separate listener on the Windows PC. It subscribes to Moect's authenticated `GET /v1/events`, filters incoming messages, and sends a fixed notification such as `New WeChat message received` to the OpenClaw Gateway's `POST /hooks/wake`. Keep the two services' tokens separate. Test the webhook with a fictional notification before connecting it to Moect. Keep WeChat, Moect, the listener, and the Gateway running for ongoing alerts.
